@@ -1,0 +1,33 @@
+[package]
+name = "yieldwren"
+version = "0.1.0"
+edition = "2021"
+description = "A tiny native Windows tray app that gives you priority when you are at the PC and lets AI agents, renders and builds run full speed when you step away."
+authors = ["ARLing s. r. o."]
+license = "MIT"
+publish = false
+# Icon, VERSIONINFO and manifest of yieldwren.exe (src/resfile.rs, no rc.exe).
+build = "build.rs"
+
+# No third-party crates: only the standard library and Win32 through hand-written FFI.
+[dependencies]
+
+[lib]
+name = "yieldwren"
+path = "src/lib.rs"
+
+[[bin]]
+name = "yieldwren"
+path = "src/main.rs"
+
+# Test process for the test-only write mode: changes are allowed only on processes it starts itself.
+[[bin]]
+name = "yieldwren-testload"
+path = "src/bin/yieldwren-testload.rs"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

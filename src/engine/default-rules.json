@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "note": "Built-in rules. Rules are tried top down, the first match wins; processes are handled oldest first (parent before child). All given fields of a rule must match (AND), one value of a list is enough (OR), except cmd_all (all) and path_excludes (none). Exe patterns know the * wildcard. Paths are compared lowercase with backslashes, command lines lowercase with forward slashes. group $parent = the group of the parent. A rule may only take rights away (background, lower, pause set to false), never add them. Whatever the rules say, the hard guard in the code never changes system processes, antivirus, the user's apps and games, and never pauses claude.exe.",
+  "groups": [
+    { "id": "you", "icon": "you" },
+    { "id": "system", "icon": "system" },
+    { "id": "ai_agents", "icon": "agent", "background": true, "lower": true, "pause": false },
+    { "id": "local_models", "icon": "model", "background": true, "lower": true, "pause": false, "vram_release": "ollama" },
+    { "id": "comfyui", "icon": "image", "background": true, "lower": true, "pause": true, "vram_release": "comfyui" },
+    { "id": "renders", "icon": "render", "background": true, "lower": true, "pause": true, "memory_low": true },
+    { "id": "training", "icon": "other", "background": true, "lower": true, "pause": true },
+    { "id": "builds", "icon": "build", "background": true, "lower": true, "pause": false, "memory_low": true },
+    { "id": "emulators", "icon": "emulator", "background": true, "lower": true, "pause": false },
+    { "id": "media_servers", "icon": "media", "media_server": true, "keep_awake": true },
+    { "id": "orphans", "icon": "orphans", "background": true, "lower": true, "pause": false }
+  ],
+  "never": {
+    "note": "Added to the fixed list in the code; nothing can be removed from it.",
+    "exe": ["taskmgr.exe"]
+  },
+  "rules": [
+    { "id": "system-exe", "group": "system", "exe": ["System", "Registry", "Memory Compression", "Secure System", "System Idle Process", "smss.exe", "csrss.exe", "wininit.exe", "winlogon.exe", "services.exe", "lsass.exe", "lsaiso.exe", "svchost.exe", "dwm.exe", "fontdrvhost.exe", "sihost.exe", "ctfmon.exe", "explorer.exe", "taskhostw.exe", "runtimebroker.exe", "searchhost.exe", "searchindexer.exe", "startmenuexperiencehost.exe", "shellexperiencehost.exe", "textinputhost.exe", "applicationframehost.exe", "wudfhost.exe", "spoolsv.exe", "audiodg.exe", "taskmgr.exe", "msmpeng.exe", "mpdefendercoreservice.exe", "securityhealth*.exe", "nvcontainer.exe", "nvdisplay.container.exe", "ekrn.exe", "egui.exe", "eguiproxy.exe", "eoppframe.exe", "eservicehost.exe", "efwd.exe", "esrv*.exe", "yieldwren.exe"] },
+    { "id": "system-eset-path", "group": "system", "path_contains": ["\\eset\\"] },
+    { "id": "ai-agents-claude-app", "group": "ai_agents", "exe": ["claude.exe"], "path_contains": ["\\windowsapps\\claude"], "background": false, "lower": false, "pause": false },
+    { "id": "ai-agents-claude-engine", "group": "ai_agents", "exe": ["claude.exe"], "path_contains": ["\\appdata\\local\\claude-data\\"], "background": false, "lower": false, "pause": false },
+    { "id": "ai-agents-claude-cli", "group": "ai_agents", "exe": ["claude.exe"] },
+    { "id": "media-servers-ffmpeg", "group": "media_servers", "exe": ["ffmpeg.exe", "ffprobe.exe"], "ancestor_exe": ["ersatztv*.exe", "jellyfin*.exe", "audiobookshelf*.exe"] },
+    { "id": "media-servers-exe", "group": "media_servers", "exe": ["ersatztv*.exe", "jellyfin*.exe", "audiobookshelf*.exe"] },
+    { "id": "you-wallpaper", "group": "you", "exe": ["wallpaper64.exe", "wallpaper32.exe", "webwallpaper64.exe", "webwallpaper32.exe", "wallpaperservice32.exe", "ui32.exe"] },
+    { "id": "renders", "group": "renders", "exe": ["ffmpeg.exe", "ffprobe.exe"], "ancestor_group": ["ai_agents", "local_models", "comfyui", "renders", "training", "builds", "emulators"] },
+    { "id": "comfyui-path", "group": "comfyui", "exe": ["python.exe", "pythonw.exe"], "path_contains": ["\\comfyui\\"] },
+    { "id": "comfyui-command", "group": "comfyui", "exe": ["python.exe", "pythonw.exe"], "cmd_contains": ["comfyui/main.py"] },
+    { "id": "local-models-tray-app", "group": "local_models", "exe": ["ollama app.exe"], "background": false, "lower": false, "pause": false },
+    { "id": "local-models", "group": "local_models", "exe": ["ollama.exe", "llama-server.exe"] },
+    { "id": "emulators", "group": "emulators", "exe": ["emulator.exe", "qemu-system-*.exe", "netsimd.exe"] },
+    { "id": "emulators-adb", "group": "emulators", "exe": ["adb.exe"], "lower": false, "pause": false },
+    { "id": "builds-gradle", "group": "builds", "exe": ["java.exe", "javaw.exe"], "cmd_contains": ["gradle", "kotlin"] },
+    { "id": "builds-under-agents", "group": "builds", "exe": ["cargo.exe", "rustc.exe", "msbuild.exe", "cl.exe", "link.exe"], "ancestor_group": ["ai_agents"] },
+    { "id": "training", "group": "training", "exe": ["python.exe", "pythonw.exe"], "cmd_script": ["train", "finetune"] },
+    { "id": "you-browser-from-explorer", "group": "you", "exe": ["chrome.exe", "msedge.exe"], "parent_exe": ["explorer.exe"] },
+    { "id": "ai-agents-puppeteer-cache", "group": "ai_agents", "path_contains": ["\\.cache\\puppeteer\\"] },
+    { "id": "ai-agents-headless-chrome", "group": "ai_agents", "exe": ["chrome-headless-shell.exe"], "cmd_contains": ["--remote-debugging-pipe", "--enable-automation", "--remote-debugging-port"] },
+    { "id": "you-browsers-and-apps", "group": "you", "exe": ["firefox.exe", "plugin-container.exe", "chrome.exe", "msedge.exe", "obs64.exe", "blender.exe", "photoshop.exe", "steam.exe", "steamwebhelper.exe", "msedgewebview2.exe"] },
+    { "id": "you-games-path", "group": "you", "path_contains": ["\\steamapps\\common\\", "\\xboxgames\\", "\\epic games\\", "\\riot games\\", "\\gog games\\", "\\gog galaxy\\games\\"] },
+    { "id": "you-programs-started-by-background-work", "group": "you", "path_contains": ["\\program files\\", "\\program files (x86)\\", "\\appdata\\local\\programs\\", "\\windowsapps\\"], "path_excludes": ["\\git\\", "\\nodejs\\", "\\python", "\\java\\", "\\eclipse adoptium\\", "\\microsoft\\jdk", "\\android\\", "\\ffmpeg", "\\ollama\\", "\\gradle", "\\cmake\\", "\\llvm\\", "\\microsoft visual studio\\", "\\gh\\", "\\github cli\\", "\\imagemagick", "\\7-zip\\", "\\tesseract", "\\nvidia gpu computing toolkit\\", "\\rust\\", "\\go\\", "\\deno\\", "\\bun\\", "\\pandoc\\", "\\inkscape\\", "\\gnuwin32\\", "\\windows kits\\", "\\dotnet\\", "\\powershell\\"], "parent_group": ["ai_agents", "local_models", "comfyui", "renders", "training", "builds", "emulators"] },
+    { "id": "inherit-from-parent", "group": "$parent", "parent_group": ["ai_agents", "local_models", "comfyui", "renders", "training", "builds", "emulators", "media_servers"] },
+    { "id": "system-windows-path", "group": "system", "path_contains": ["\\windows\\", "\\program files\\windowsapps\\microsoft", "\\programdata\\microsoft\\windows defender"] },
+    { "id": "system-unreadable", "group": "system", "no_path": true }
+  ],
+  "games": {
+    "library_dirs": ["C:\\Program Files (x86)\\Steam\\steamapps", "C:\\Program Files\\Epic Games", "C:\\XboxGames", "C:\\Riot Games", "C:\\GOG Games"],
+    "path_contains": ["\\steamapps\\common\\", "\\xboxgames\\", "\\epic games\\", "\\riot games\\", "\\gog games\\", "\\gog galaxy\\games\\"],
+    "exe_exceptions": ["wallpaper64.exe", "wallpaper32.exe", "webwallpaper64.exe", "webwallpaper32.exe", "wallpaperservice32.exe", "ui32.exe", "steam.exe", "steamwebhelper.exe", "steamservice.exe", "epicgameslauncher.exe", "galaxyclient.exe", "riotclientservices.exe", "lockapp.exe", "logonui.exe", "snippingtool.exe", "screenclippinghost.exe", "searchhost.exe", "shellexperiencehost.exe", "explorer.exe", "taskmgr.exe", "yieldwren.exe", "claude.exe"],
+    "window_class_exceptions": ["Progman", "WorkerW", "Shell_TrayWnd", "Shell_SecondaryTrayWnd", "XamlExplorerHostIslandWindow", "Windows.UI.Core.CoreWindow"],
+    "not_game_if_exe": ["firefox.exe", "chrome.exe", "msedge.exe", "vlc.exe", "mpv.exe", "obs64.exe", "powerpnt.exe", "mpc-hc64.exe"],
+    "threshold_3d_percent": 25.0,
+    "threshold_3d_seconds": 5
+  }
+}
