@@ -7,6 +7,8 @@ A tiny native Windows tray app that gives you priority when you are at the PC an
 
 [Download](https://github.com/AndryRoby/yieldwren/releases/latest) · Windows 11 (Windows 10 untested) · MIT
 
+> **Like it?** yieldwren is free and open source. If it saves you some time, you can [buy us a coffee on Ko-fi](https://ko-fi.com/arling).
+
 ## Why yieldwren?
 
 | You want ... | yieldwren ... |
